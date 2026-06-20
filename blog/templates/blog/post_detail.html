@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ post.title }} | Elite Technical Blog{% endblock %}
+
+{% block content %}
+
+    <!-- Breadcrumb -->
+    <div class="bg-white border-b border-zinc-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+            <nav class="flex items-center gap-2 text-sm text-zinc-500">
+                <a href="{% url 'blog:home' %}" class="hover:text-indigo-600 transition-colors">Home</a>
+                <svg class="w-4 h-4 text-zinc-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/>
+                </svg>
+                <span class="text-zinc-700 font-medium truncate max-w-xs">{{ post.title }}</span>
+            </nav>
+        </div>
+    </div>
+
+    <!-- Post Hero -->
+    <div class="bg-white border-b border-zinc-200">
+        {% if post.featured_image %}
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10">
+                <img src="{{ post.featured_image.url }}"
+                     alt="{{ post.title }}"
+                     class="w-full max-h-96 object-cover rounded-2xl">
+            </div>
+        {% else %}
+            <div class="w-full h-56 bg-gradient-to-br from-indigo-600 via-violet-600 to-sky-500"></div>
+        {% endif %}
+
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10">
+            <div class="flex items-center flex-wrap gap-2 mb-5">
+                {% if post.category %}
+                    <a href="{{ post.category.get_absolute_url }}"
+                       class="text-xs font-semibold text-violet-600 bg-violet-50 hover:bg-violet-100 px-3 py-1.5 rounded-full uppercase tracking-wide transition-colors">
+                        {{ post.category.name }}
+                    </a>
+                {% endif %}
+                {% for tag in post.tags.all %}
+                    <span class="text-xs font-semibold text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-full uppercase tracking-wide">{{ tag.name }}</span>
+                {% endfor %}
+                <time class="text-sm text-zinc-400" datetime="{{ post.published_date|date:'Y-m-d' }}">
+                    {{ post.published_date|date:"F j, Y" }}
+                </time>
+            </div>
+
+            <h1 class="text-3xl md:text-4xl lg:text-5xl font-bold text-zinc-900 tracking-tight leading-tight mb-6">
+                {{ post.title }}
+            </h1>
+
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 bg-indigo-600 rounded-full flex items-center justify-center">
+                        <span class="text-white text-xs font-bold">{{ post.author.username|first|upper }}</span>
+                    </div>
+                    <span class="text-sm font-medium text-zinc-700">{{ post.author.get_full_name|default:post.author.username }}</span>
+                </div>
+                <span class="text-zinc-300">·</span>
+                <span class="text-sm text-zinc-400">
+                    <svg class="w-4 h-4 inline mr-1 -mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                              d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+                    </svg>
+                    {{ post.content|wordcount }} words
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Article Body -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-12">
+
+            <!-- Content -->
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-2xl border border-zinc-200 p-8 md:p-10">
+                    <div class="text-zinc-700 leading-8 text-base space-y-5">
+                        {{ post.content|linebreaks }}
+                    </div>
+                </div>
+
+                <!-- Share -->
+                <div class="mt-8 flex items-center justify-end gap-2 text-sm text-zinc-500">
+                    <span class="font-medium">Share:</span>
+                    <a href="https://twitter.com/intent/tweet?text={{ post.title|urlencode }}"
+                       target="_blank" rel="noopener noreferrer"
+                       class="p-2 rounded-lg bg-zinc-100 hover:bg-indigo-100 hover:text-indigo-600 transition-colors">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                            <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.746l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/>
+                        </svg>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Sidebar -->
+            <aside class="lg:col-span-1">
+                <div class="sticky top-24 space-y-6">
+                    {% include 'blog/_sidebar.html' %}
+                </div>
+            </aside>
+
+        </div>
+    </div>
+
+    <!-- More Posts -->
+    {% if recent_posts %}
+    <div class="bg-white border-t border-zinc-200 py-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <h2 class="text-xl font-bold text-zinc-900 mb-8">More to read</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                {% for related in recent_posts|slice:":3" %}
+                    <article class="group bg-zinc-50 rounded-xl border border-zinc-200 p-5 hover:border-indigo-200 hover:bg-white hover:shadow-md transition-all duration-200">
+                        <time class="text-xs text-zinc-400 mb-2 block">{{ related.published_date|date:"F j, Y" }}</time>
+                        <h3 class="font-semibold text-zinc-900 leading-snug group-hover:text-indigo-600 transition-colors">
+                            <a href="{{ related.get_absolute_url }}">{{ related.title }}</a>
+                        </h3>
+                        <p class="text-zinc-500 text-sm mt-2 leading-relaxed line-clamp-2">
+                            {{ related.content|truncatewords:15 }}
+                        </p>
+                    </article>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+    {% endif %}
+
+{% endblock %}
